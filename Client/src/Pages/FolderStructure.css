@@ -1,0 +1,228 @@
+/* PrimeReact Tree Component Styling */
+.p-tree-custom {
+  border: none;
+  background: transparent;
+}
+
+.p-tree-custom .p-tree-container {
+  background: transparent;
+  border: none;
+}
+
+.p-tree-custom .p-treenode {
+  padding: 0;
+}
+
+.p-tree-custom .p-treenode-content {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.p-tree-custom .p-treenode-content:hover {
+  background-color: #eff6ff;
+  border-color: #3b82f6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.p-tree-custom .p-treenode-toggler {
+  color: #6b7280;
+  transition: color 0.2s ease;
+}
+
+.p-tree-custom .p-treenode-toggler:hover {
+  color: #3b82f6;
+}
+
+.p-tree-custom .p-treenode-icon {
+  color: #3b82f6;
+  margin-right: 8px;
+}
+
+.tree-node-template {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.tree-node-template .node-label {
+  flex: 1;
+  font-weight: 500;
+  color: #111827;
+  word-break: break-word;
+}
+
+.tree-node-template .node-actions-inline {
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tree-node-template:hover .node-actions-inline {
+  opacity: 1;
+}
+
+.tree-node-template .node-actions-inline .p-button {
+  padding: 0.4rem 0.4rem !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+}
+
+.tree-node-template .node-actions-inline .p-button-text {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+.tree-node-template .node-actions-inline .p-button-text:hover {
+  background-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+.tree-node-template .node-actions-inline .p-button-success .p-button-icon {
+  color: #10b981;
+}
+
+.tree-node-template .node-actions-inline .p-button-warning .p-button-icon {
+  color: #f59e0b;
+}
+
+.tree-node-template .node-actions-inline .p-button-danger .p-button-icon {
+  color: #ef4444;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .p-tree-custom .p-treenode-content {
+    padding: 8px;
+  }
+
+  .tree-node-template .node-actions-inline {
+    opacity: 1;
+    gap: 4px;
+  }
+
+  .tree-node-template .node-actions-inline .p-button {
+    padding: 0.35rem 0.35rem !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+/* Empty state styling */
+.min-h-screen.bg-gradient-to-br .pi-inbox {
+  color: #d1d5db;
+}
+
+/* Loading state */
+.pi-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Dialog enhancements */
+.p-dialog .p-dialog-content {
+  padding: 24px;
+}
+
+.space-y-4 > div {
+  margin-bottom: 16px;
+}
+
+/* Input styling */
+.p-inputtext {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.p-inputtext:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.p-inputtext.p-invalid {
+  border-color: #ef4444;
+}
+
+/* Dropdown styling */
+.p-dropdown {
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+/* Error styling */
+.p-error {
+  color: #ef4444;
+  font-size: 0.875rem;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Button styling */
+.p-button {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.p-button-rounded {
+  border-radius: 50%;
+}
+
+.p-button-success {
+  background-color: #10b981;
+  border-color: #10b981;
+}
+
+.p-button-success:hover {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+.p-button-danger {
+  background-color: #ef4444;
+  border-color: #ef4444;
+}
+
+.p-button-danger:hover {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+.p-button-warning {
+  background-color: #f59e0b;
+  border-color: #f59e0b;
+}
+
+.p-button-warning:hover {
+  background-color: #d97706;
+  border-color: #d97706;
+}
+
+.p-button-secondary {
+  background-color: #6b7280;
+  border-color: #6b7280;
+}
+
+.p-button-secondary:hover {
+  background-color: #4b5563;
+  border-color: #4b5563;
+}
+
+/* Toast styling */
+.p-toast {
+  top: 20px;
+  right: 20px;
+}

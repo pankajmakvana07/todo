@@ -5,20 +5,25 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const todoRoutes = require("./routes/todoRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
+const folderRoutes = require("./routes/folderRoutes");
 
 const app = express();
-
-// Connect to MongoDB
-connectDB();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 
+// Connect to MongoDB (asynchronously)
+connectDB().catch((err) => {
+  console.error("Failed to connect to MongoDB:", err.message);
+  console.log("Server will start anyway, but database operations may fail");
+});
+
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/todos", todoRoutes);
 app.use("/api/expenses", expenseRoutes);
+app.use("/api/folders", folderRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {

@@ -31,7 +31,6 @@ function Dashboard() {
   const todaysTodos = todoList.filter(
     (todo) => formatDate(todo.date) === today,
   );
-console.log(todaysTodos);
 
   return (
     <div className="min-h-screen bg-gradient-to-br gap-5 from-gray-50 via-blue-50 to-indigo-100 p-6 flex flex-col md:flex-row items-center justify-center">

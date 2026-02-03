@@ -175,14 +175,14 @@ function Login() {
         </form>
 
         {/* Forgot Password Link */}
-        {/* <div className="text-right mt-2">
+        <div className="text-right mt-2">
           <Link
             to="/forgot-password"
             className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
           >
             Forgot Password?
           </Link>
-        </div> */}
+        </div>
 
         <div className="mt-6 text-center">
           <p className="text-gray-600 text-sm">
