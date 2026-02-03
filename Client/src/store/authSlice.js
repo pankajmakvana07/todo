@@ -10,7 +10,7 @@ export const registerUser = createAsyncThunk(
   async (userData, { rejectWithValue }) => {
     try {
       const response = await axios.post(`${API_URL}/register`, userData);
-      // Store token in secure cookie (HttpOnly would be better on server)
+      // Store token in secure cookie
       Cookies.set("token", response.data.token, {
         expires: 7,
         secure: false, // Set to true in production with HTTPS
@@ -117,6 +117,8 @@ export const resetPassword = createAsyncThunk(
 const initialState = {
   user: null,
   users: [],
+  // usr:{success : false , loading : true , data: [] , error:null},
+  // product:{success : false , loading : true , data: [] , error:null},
   token: Cookies.get("token") || null,
   isLoading: false,
   isAuthenticated: !!Cookies.get("token"),

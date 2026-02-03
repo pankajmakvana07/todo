@@ -27,3 +27,4 @@ export function RoleProtectedRoute({ children, requiredRole }) {
 
   return children;
 }
+

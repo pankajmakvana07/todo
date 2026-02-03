@@ -181,7 +181,6 @@ exports.forgotPassword = async (req, res) => {
     const user = await User.findOne({ email });
 
     if (!user) {
-      // For security, don't reveal if email exists
       return res.status(200).json({
         message: "If email exists, password reset link has been sent",
       });
@@ -194,7 +193,7 @@ exports.forgotPassword = async (req, res) => {
       .update(resetToken)
       .digest("hex");
 
-    // Set reset token and expiration (30 minutes)
+    // Set reset token and expiration in 30 minutes
     user.resetPasswordToken = resetTokenHash;
     user.resetPasswordExpire = new Date(Date.now() + 30 * 60 * 1000);
     await user.save();

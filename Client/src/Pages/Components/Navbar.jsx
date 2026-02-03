@@ -88,6 +88,9 @@ function Navbar() {
             <NavLink to="/expense" className={navLinkClass}>
               Expense
             </NavLink>
+            <NavLink to="/folderstructure" className={navLinkClass}>
+              Folder Structure
+            </NavLink>
 
             <div className="w-px h-8 bg-white opacity-80"></div>
 

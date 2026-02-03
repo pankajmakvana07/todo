@@ -184,15 +184,6 @@ function Login() {
           </Link>
         </div> */}
 
-        {/* <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <p className="text-sm text-gray-700">
-            <strong>Demo Credentials</strong>
-          </p>
-          <p className="text-xs text-gray-600 mt-2">
-            Email: admin@gmail.com | Password: Admin@123
-          </p>
-        </div> */}
-
         <div className="mt-6 text-center">
           <p className="text-gray-600 text-sm">
             Don't have an account?{" "}

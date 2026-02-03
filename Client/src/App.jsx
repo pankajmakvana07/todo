@@ -18,6 +18,7 @@ import Todo from "./Pages/Todo";
 import Expense from "./Pages/Expense";
 import ForgotPassword from "./Pages/ForgotPassword";
 import ResetPassword from "./Pages/ResetPassword";
+import FolderStructure from "./Pages/FolderStructure";
 
 function App() {
   const location = useLocation();
@@ -84,6 +85,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Expense />
+              </ProtectedRoute>
+            }
+          ></Route>
+             <Route
+            path="/folderstructure"
+            element={
+              <ProtectedRoute>
+                <FolderStructure />
               </ProtectedRoute>
             }
           ></Route>

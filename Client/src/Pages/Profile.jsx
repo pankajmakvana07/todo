@@ -8,7 +8,7 @@ import { getProfile } from "../store/authSlice";
 function Profile() {
   const dispatch = useDispatch();
   const { user, isLoading } = useSelector((state) => state.auth);
-console.log(user);
+
 
   useEffect(() => {
     if (!user) {
@@ -20,7 +20,7 @@ console.log(user);
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 p-6 flex items-center justify-center">
         <Card className="w-full max-w-md text-center py-8">
-          <i className="pi pi-spin pi-spinner text-5xl text-blue-600"></i>
+          <i className="pi pi-spin pi-spinner   text-5xl text-blue-600"></i>
           <p className="mt-4 text-gray-600 text-lg">Loading profile...</p>
         </Card>
       </div>

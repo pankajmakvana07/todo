@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 
 function NotFound() {
   const [loading, setLoading] = useState(true);
@@ -21,6 +21,10 @@ function NotFound() {
     );
   }
 
+  if (location.pathname === "/logout") {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-900 px-6">
       <div className="text-center animate-fadeIn">
@@ -29,7 +33,7 @@ function NotFound() {
         <h1 className="mt-4 text-5xl font-bold tracking-tight text-black sm:text-7xl">
           Page not found
         </h1>
-        {/* <p>Current Pathname: {location.pathname}</p> */}
+        {/* <p>Current Pathname: {location.pathname}</p>   */}
 
         <p className="mt-6 text-lg text-black sm:text-xl">
           Sorry, we couldn’t find the page you’re looking for.

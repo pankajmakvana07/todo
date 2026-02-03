@@ -22,6 +22,8 @@ function Todo() {
   const dispatch = useDispatch();
   const toast = useRef(null);
   const { todos, isLoading, error } = useSelector((state) => state.todo);
+  
+  
 
   const [showDialog, setShowDialog] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -62,7 +64,7 @@ function Todo() {
       setFormData({
         todo: "",
         description: "",
-        date: new Date(), // default to today
+        date: new Date(), 
         status: "pending",
       });
     }
