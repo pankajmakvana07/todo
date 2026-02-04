@@ -19,13 +19,15 @@ import "./FolderStructure.css";
 
 function FolderStructure() {
   const dispatch = useDispatch();
-  const { folders, loading, error, success } = useSelector((state) => state.folder);
+  const { folders, loading, error, success } = useSelector(
+    (state) => state.folder,
+  );
   const { user } = useSelector((state) => state.auth);
 
   const [showDialog, setShowDialog] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [selectedParentId, setSelectedParentId] = useState(null);
-  const [operationType, setOperationType] = useState(null); 
+  const [operationType, setOperationType] = useState(null);
   const [treeData, setTreeData] = useState([]);
   const [expandedKeys, setExpandedKeys] = useState({});
   const [formData, setFormData] = useState({
@@ -45,35 +47,40 @@ function FolderStructure() {
       return {
         key: nodeKey,
         label: item.name,
-        icon: item.type === "folder" ? "pi pi-fw pi-folder" : "pi pi-fw pi-file",
+        icon:
+          item.type === "folder" ? "pi pi-fw pi-folder" : "pi pi-fw pi-file",
         data: item,
-        children: item.type === "folder" && item.children && item.children.length > 0 ? convertToTreeNodes(item.children) : [],
+        children:
+          item.type === "folder" && item.children && item.children.length > 0
+            ? convertToTreeNodes(item.children)
+            : [],
         leaf: item.type === "file",
       };
     });
   };
 
-  // Fetch folder structure on component mount - only once
+  // Fetch folder structure on component mount
   useEffect(() => {
     if (hasFetchedRef.current) return;
     hasFetchedRef.current = true;
 
-    console.log("FolderStructure mounted, fetching data...");
+    // console.log("FolderStructure mounted, fetching data...");
     const checkServer = async () => {
       try {
         const response = await fetch("http://localhost:5000/api/health");
-        console.log("Server health check:", response.ok);
+        // console.log("Server health check:", response.ok);
       } catch (error) {
-        console.error("Server connection error:", error);
+        // console.error("Server connection error:", error);
         toast.current?.show({
           severity: "error",
           summary: "Server Error",
-          detail: "Cannot connect to server. Make sure it's running on port 5000.",
+          detail:
+            "Cannot connect to server. Make sure it's running on port 5000.",
           life: 5000,
         });
       }
     };
-    
+
     checkServer();
     dispatch(fetchFolderStructure());
   }, [dispatch]);
@@ -95,14 +102,14 @@ function FolderStructure() {
   useEffect(() => {
     if (success && !hasShownToastRef.current) {
       hasShownToastRef.current = true;
-      
+
       let message = "Item created successfully";
       if (operationType === "edit") {
         message = "Item updated successfully";
       } else if (operationType === "delete") {
         message = "Item deleted successfully";
       }
-      
+
       // Show success message
       toast.current?.show({
         severity: "success",
@@ -110,14 +117,14 @@ function FolderStructure() {
         detail: message,
         life: 3000,
       });
-      
+
       // Refetch data after successful operation
       setTimeout(() => {
         dispatch(fetchFolderStructure());
         dispatch(clearSuccess());
         hasShownToastRef.current = false;
       }, 500);
-      
+
       // Reset all form state
       setShowDialog(false);
       setFormData({ name: "", type: "folder", parentId: null });
@@ -146,17 +153,77 @@ function FolderStructure() {
 
     if (formData.type === "file") {
       const supportedExtensions = [
-        ".js", ".ts", ".tsx", ".jsx", ".py", ".java", ".cpp", ".c", ".cs", ".rb", ".go",
-        ".rs", ".php", ".swift", ".kt", ".scala", ".r", ".lua", ".pl", ".sh", ".bash",
-        ".html", ".htm", ".xml", ".css", ".scss", ".sass", ".less", ".json", ".yaml",
-        ".yml", ".toml", ".ini", ".cfg", ".conf", ".pdf", ".txt", ".md", ".markdown",
-        ".rst", ".tex", ".doc", ".docx", ".odt", ".csv", ".xlsx", ".xls", ".jpg",
-        ".jpeg", ".png", ".gif", ".svg", ".ico", ".webp", ".zip", ".rar", ".7z",
-        ".tar", ".gz", ".sql", ".env", ".log", ".lock", ".map"
+        ".js",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".py",
+        ".java",
+        ".cpp",
+        ".c",
+        ".cs",
+        ".rb",
+        ".go",
+        ".rs",
+        ".php",
+        ".swift",
+        ".kt",
+        ".scala",
+        ".r",
+        ".lua",
+        ".pl",
+        ".sh",
+        ".bash",
+        ".html",
+        ".htm",
+        ".xml",
+        ".css",
+        ".scss",
+        ".sass",
+        ".less",
+        ".json",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".ini",
+        ".cfg",
+        ".conf",
+        ".pdf",
+        ".txt",
+        ".md",
+        ".markdown",
+        ".rst",
+        ".tex",
+        ".doc",
+        ".docx",
+        ".odt",
+        ".csv",
+        ".xlsx",
+        ".xls",
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".svg",
+        ".ico",
+        ".webp",
+        ".zip",
+        ".rar",
+        ".7z",
+        ".tar",
+        ".gz",
+        ".sql",
+        ".env",
+        ".log",
+        ".lock",
+        ".map",
       ];
-      const ext = formData.name.substring(formData.name.lastIndexOf(".")).toLowerCase();
+      const ext = formData.name
+        .substring(formData.name.lastIndexOf("."))
+        .toLowerCase();
       if (!supportedExtensions.includes(ext)) {
-        newErrors.name = "Unsupported file extension. Supported: programming languages, documents, images, archives, config files, and more.";
+        newErrors.name =
+          "Unsupported file extension. Supported: programming languages, documents, images, archives, config files, and more.";
       }
     }
 
@@ -201,7 +268,7 @@ function FolderStructure() {
           name: formData.name,
           type: formData.type,
           parentId: selectedParentId,
-        })
+        }),
       );
     }
   };
@@ -216,7 +283,8 @@ function FolderStructure() {
 
   const handleDelete = (itemId) => {
     confirmDialog({
-      message: "Are you sure you want to delete this item and all its contents?",
+      message:
+        "Are you sure you want to delete this item and all its contents?",
       header: "Confirm",
       icon: "pi pi-exclamation-triangle",
       accept: () => {
@@ -279,7 +347,7 @@ function FolderStructure() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 p-4 ">
       <Toast ref={toast} />
       <ConfirmDialog />
 
@@ -308,14 +376,14 @@ function FolderStructure() {
         {treeData.length === 0 ? (
           <div className="text-center py-12">
             <i className="pi pi-inbox text-6xl text-gray-300 block mb-4"></i>
-            <p className="text-gray-500 text-lg">No folders yet. Create your first folder to get started!</p>
+            <p className="text-gray-500 text-lg">No folders</p>
           </div>
         ) : (
           <Tree
             value={treeData}
             expandedKeys={expandedKeys}
             onToggle={(e) => {
-              console.log("Tree toggle:", e);
+              // console.log("Tree toggle:", e);
               setExpandedKeys(e.value || {});
             }}
             nodeTemplate={nodeTemplate}
@@ -364,7 +432,9 @@ function FolderStructure() {
             <div className="flex gap-2 items-center">
               <InputText
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
                 placeholder={
                   formData.type === "file"
                     ? "e.g., document.pdf"
@@ -373,7 +443,9 @@ function FolderStructure() {
                 className={`w-full ${errors.name ? "p-invalid" : ""}`}
               />
               {formData.type === "file" && (
-                <span className="text-sm text-gray-500">e.g., .py, .js, .pdf</span>
+                <span className="text-sm text-gray-500">
+                  e.g., .py, .js, .pdf
+                </span>
               )}
             </div>
             {errors.name && <small className="p-error">{errors.name}</small>}
@@ -402,4 +474,3 @@ function FolderStructure() {
 }
 
 export default FolderStructure;
-

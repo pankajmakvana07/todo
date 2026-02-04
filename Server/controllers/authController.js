@@ -127,6 +127,7 @@ exports.getProfile = async (req, res) => {
         lastName: user.lastName,
         role: user.role,
         email: user.email,
+        createdAt: user.createdAt,
       },
     });
   } catch (error) {

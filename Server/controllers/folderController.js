@@ -57,7 +57,7 @@ const VALID_EXTENSIONS = {
   ".pp": "Pascal",
   ".asm": "Assembly",
   ".s": "Assembly",
-  
+
   // Markup & Web
   ".html": "HTML",
   ".htm": "HTML",
@@ -77,7 +77,7 @@ const VALID_EXTENSIONS = {
   ".conf": "Configuration",
   ".config": "Configuration",
   ".properties": "Properties",
-  
+
   // Documents & Text
   ".pdf": "PDF",
   ".txt": "Plain Text",
@@ -94,7 +94,7 @@ const VALID_EXTENSIONS = {
   ".xlsx": "Excel Spreadsheet",
   ".xls": "Excel Spreadsheet",
   ".ods": "OpenDocument Spreadsheet",
-  
+
   // Images
   ".jpg": "JPEG Image",
   ".jpeg": "JPEG Image",
@@ -108,7 +108,7 @@ const VALID_EXTENSIONS = {
   ".tif": "TIFF Image",
   ".psd": "Photoshop",
   ".ai": "Adobe Illustrator",
-  
+
   // Archives & Compression
   ".zip": "ZIP Archive",
   ".rar": "RAR Archive",
@@ -118,14 +118,14 @@ const VALID_EXTENSIONS = {
   ".tar.gz": "TAR GZIP Archive",
   ".bz2": "BZIP2 Archive",
   ".xz": "XZ Archive",
-  
+
   // Data & Database
   ".sql": "SQL Script",
   ".db": "Database",
   ".sqlite": "SQLite Database",
   ".sqlite3": "SQLite Database",
   ".mdb": "Microsoft Access",
-  
+
   // Other Common Files
   ".env": "Environment Variables",
   ".gitignore": "Git Ignore",
@@ -156,7 +156,9 @@ exports.createItem = async (req, res) => {
 
     // Validate input
     if (!name || !type || !["folder", "file"].includes(type)) {
-      return res.status(400).json({ message: "Invalid input. Name and type are required." });
+      return res
+        .status(400)
+        .json({ message: "Invalid input. Name and type are required." });
     }
 
     // If type is file, validate extension
@@ -164,7 +166,9 @@ exports.createItem = async (req, res) => {
     if (type === "file") {
       extension = validateFileExtension(name);
       if (!extension) {
-        const supportedExts = Object.keys(VALID_EXTENSIONS).slice(0, 10).join(", ");
+        const supportedExts = Object.keys(VALID_EXTENSIONS)
+          .slice(0, 10)
+          .join(", ");
         return res.status(400).json({
           message: `Invalid file extension. Supported files: programming languages, documents, images, archives, and more. Examples: ${supportedExts}...`,
         });
@@ -174,8 +178,14 @@ exports.createItem = async (req, res) => {
     // If parentId is provided, verify parent exists and is a folder
     if (parentId) {
       const parent = await Item.findById(parentId);
-      if (!parent || parent.type !== "folder" || parent.userId.toString() !== userId) {
-        return res.status(404).json({ message: "Parent folder not found or unauthorized" });
+      if (
+        !parent ||
+        parent.type !== "folder" ||
+        parent.userId.toString() !== userId
+      ) {
+        return res
+          .status(404)
+          .json({ message: "Parent folder not found or unauthorized" });
       }
     }
 
@@ -211,7 +221,11 @@ exports.getFolderStructure = async (req, res) => {
     // Build tree structure
     const buildTree = (parentId = null) => {
       return items
-        .filter((item) => (item.parentId?.toString() === parentId?.toString() || (!parentId && !item.parentId)))
+        .filter(
+          (item) =>
+            item.parentId?.toString() === parentId?.toString() ||
+            (!parentId && !item.parentId),
+        )
         .map((item) => ({
           id: item._id,
           name: item.name,
@@ -264,7 +278,9 @@ exports.deleteItem = async (req, res) => {
     // Find the item
     const item = await Item.findById(itemId);
     if (!item || item.userId.toString() !== userId) {
-      return res.status(404).json({ message: "Item not found or unauthorized" });
+      return res
+        .status(404)
+        .json({ message: "Item not found or unauthorized" });
     }
 
     // If it's a folder, delete all children recursively
@@ -307,14 +323,18 @@ exports.renameItem = async (req, res) => {
     // Find the item
     const item = await Item.findById(itemId);
     if (!item || item.userId.toString() !== userId) {
-      return res.status(404).json({ message: "Item not found or unauthorized" });
+      return res
+        .status(404)
+        .json({ message: "Item not found or unauthorized" });
     }
 
     // Validate file extension if it's a file
     if (item.type === "file") {
       const extension = validateFileExtension(name);
       if (!extension) {
-        const supportedExts = Object.keys(VALID_EXTENSIONS).slice(0, 10).join(", ");
+        const supportedExts = Object.keys(VALID_EXTENSIONS)
+          .slice(0, 10)
+          .join(", ");
         return res.status(400).json({
           message: `Invalid file extension. Supported files: programming languages, documents, images, archives, and more. Examples: ${supportedExts}...`,
         });
@@ -345,14 +365,22 @@ exports.moveItem = async (req, res) => {
     // Find the item
     const item = await Item.findById(itemId);
     if (!item || item.userId.toString() !== userId) {
-      return res.status(404).json({ message: "Item not found or unauthorized" });
+      return res
+        .status(404)
+        .json({ message: "Item not found or unauthorized" });
     }
 
     // If newParentId is provided, verify parent exists and is a folder
     if (newParentId) {
       const parent = await Item.findById(newParentId);
-      if (!parent || parent.type !== "folder" || parent.userId.toString() !== userId) {
-        return res.status(404).json({ message: "Target folder not found or unauthorized" });
+      if (
+        !parent ||
+        parent.type !== "folder" ||
+        parent.userId.toString() !== userId
+      ) {
+        return res
+          .status(404)
+          .json({ message: "Target folder not found or unauthorized" });
       }
     }
 

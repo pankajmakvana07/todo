@@ -124,7 +124,7 @@ function Register() {
         detail: error,
         life: 3000,
       });
-       dispatch(clearError());
+      dispatch(clearError());
     }
   }, [error, dispatch]);
 

@@ -22,8 +22,6 @@ function Todo() {
   const dispatch = useDispatch();
   const toast = useRef(null);
   const { todos, isLoading, error } = useSelector((state) => state.todo);
-  
-  
 
   const [showDialog, setShowDialog] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -64,7 +62,7 @@ function Todo() {
       setFormData({
         todo: "",
         description: "",
-        date: new Date(), 
+        date: new Date(),
         status: "pending",
       });
     }
@@ -80,7 +78,7 @@ function Todo() {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-
+  
   const handleSave = async () => {
     if (!validateForm()) return;
 
@@ -155,7 +153,6 @@ function Todo() {
         icon="pi pi-trash"
         rounded
         outlined
-        severity="danger"
         onClick={() => handleDelete(rowData.id)}
       />
     </div>
@@ -261,7 +258,7 @@ function Todo() {
         </Card>
       </div>
 
-      {/* Add/Edit Dialog */}
+      {/* Add/Edit Dialog */} 
       <Dialog
         visible={showDialog}
         onHide={() => setShowDialog(false)}

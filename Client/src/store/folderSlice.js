@@ -4,7 +4,7 @@ import Cookies from "js-cookie";
 
 const API_URL = "http://localhost:5000/api/folders";
 
-// Get token helper
+// Get token
 const getToken = () => Cookies.get("token");
 
 // Fetch folder structure
@@ -25,9 +25,11 @@ export const fetchFolderStructure = createAsyncThunk(
       return response.data.data || [];
     } catch (error) {
       console.error("Fetch folder structure error:", error);
-      return rejectWithValue(error.response?.data?.message || "Failed to fetch folder structure");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch folder structure",
+      );
     }
-  }
+  },
 );
 
 // Create folder or file
@@ -42,13 +44,15 @@ export const createItem = createAsyncThunk(
           headers: {
             Authorization: `Bearer ${getToken()}`,
           },
-        }
+        },
       );
       return response.data.item;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to create item");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to create item",
+      );
     }
-  }
+  },
 );
 
 // Delete item
@@ -63,9 +67,11 @@ export const deleteItem = createAsyncThunk(
       });
       return itemId;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to delete item");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to delete item",
+      );
     }
-  }
+  },
 );
 
 // Rename item
@@ -80,13 +86,15 @@ export const renameItem = createAsyncThunk(
           headers: {
             Authorization: `Bearer ${getToken()}`,
           },
-        }
+        },
       );
       return response.data.item;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to rename item");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to rename item",
+      );
     }
-  }
+  },
 );
 
 // Move item
@@ -101,13 +109,15 @@ export const moveItem = createAsyncThunk(
           headers: {
             Authorization: `Bearer ${getToken()}`,
           },
-        }
+        },
       );
       return response.data.item;
     } catch (error) {
-      return rejectWithValue(error.response?.data?.message || "Failed to move item");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to move item",
+      );
     }
-  }
+  },
 );
 
 const initialState = {
@@ -132,17 +142,14 @@ const folderSlice = createSlice({
     // Fetch folder structure
     builder
       .addCase(fetchFolderStructure.pending, (state) => {
-        console.log("Fetching folders...");
         state.loading = true;
         state.error = null;
       })
       .addCase(fetchFolderStructure.fulfilled, (state, action) => {
-        console.log("Folders fetched:", action.payload);
         state.loading = false;
         state.folders = Array.isArray(action.payload) ? action.payload : [];
       })
       .addCase(fetchFolderStructure.rejected, (state, action) => {
-        console.error("Folder fetch failed:", action.payload);
         state.loading = false;
         state.error = action.payload;
         state.folders = [];

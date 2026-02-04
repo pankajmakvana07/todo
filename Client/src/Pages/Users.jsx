@@ -5,6 +5,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Badge } from "primereact/badge";
 import { getAllUsers } from "../store/authSlice";
+import { Button } from "primereact/button";
 
 function Users() {
   const dispatch = useDispatch();
@@ -28,6 +29,24 @@ function Users() {
       day: "numeric",
     });
   };
+
+  const actionBodyTemplate = (rowData) => (
+      <div className="flex gap-2">
+        <Button
+          icon="pi pi-pencil"
+          rounded
+          outlined
+          severity="info"
+          // onClick={() => handleOpenDialog(rowData)}
+        />
+        <Button
+          icon="pi pi-trash"
+          rounded
+          outlined
+          // onClick={() => handleDelete(rowData.id)}
+        />
+      </div>
+    );
 
   const headerTemplate = () => (
     <div className="flex items-center justify-between">
@@ -119,6 +138,12 @@ function Users() {
                 body={createdAtBodyTemplate}
                 sortable
                 style={{ minWidth: "150px" }}
+              />
+              <Column
+                body={actionBodyTemplate}
+                header="Actions"
+                style={{ minWidth: "120px" }}
+                exportable={false}
               />
             </DataTable>
           </div>

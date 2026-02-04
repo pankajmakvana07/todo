@@ -1,6 +1,5 @@
 const mongoose = require("mongoose");
 
-// Item Schema (unified for folders and files)
 const itemSchema = new mongoose.Schema(
   {
     name: {

@@ -178,7 +178,7 @@ function ResetPassword() {
               value={formData.confirmPassword}
               onChange={handleChange}
               disabled={isLoading}
-              toggleMask  
+              toggleMask
               className={`w-full ${errors.password ? "ng-invalid ng-touched" : ""}`}
               inputStyle={{
                 height: "48px",

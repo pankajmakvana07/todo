@@ -189,7 +189,7 @@ function Expense() {
         icon="pi pi-trash"
         rounded
         outlined
-        severity="danger"
+       
         onClick={() => handleDelete(rowData.id)}
       />
     </div>

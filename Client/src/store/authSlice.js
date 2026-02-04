@@ -3,7 +3,7 @@ import axios from "axios";
 import Cookies from "js-cookie";
 
 const API_URL = "http://localhost:5000/api/auth";
-    
+
 // Register thunk
 export const registerUser = createAsyncThunk(
   "auth/registerUser",
@@ -89,7 +89,9 @@ export const forgotPassword = createAsyncThunk(
   "auth/forgotPassword",
   async (email, { rejectWithValue }) => {
     try {
-      const response = await axios.post(`${API_URL}/forgot-password`, { email });
+      const response = await axios.post(`${API_URL}/forgot-password`, {
+        email,
+      });
       return response.data;
     } catch (error) {
       return rejectWithValue(
