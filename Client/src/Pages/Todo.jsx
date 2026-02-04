@@ -11,6 +11,7 @@ import { Calendar } from "primereact/calendar";
 import { Dropdown } from "primereact/dropdown";
 import { Toast } from "primereact/toast";
 import { Badge } from "primereact/badge";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import {
   getAllTodos,
   createTodo,
@@ -113,16 +114,21 @@ function Todo() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this todo?")) {
-      dispatch(deleteTodo(id)).then(() => {
-        toast.current?.show({
-          severity: "success",
-          summary: "Success",
-          detail: "Todo deleted successfully",
-          life: 3000,
+    confirmDialog({
+      message: "Are you sure you want to delete this todo?",
+      header: "Confirm",
+      icon: "pi pi-exclamation-triangle",
+      accept: () => {
+        dispatch(deleteTodo(id)).then(() => {
+          toast.current?.show({
+            severity: "success",
+            summary: "Success",
+            detail: "Todo deleted successfully",
+            life: 3000,
+          });
         });
-      });
-    }
+      },
+    });
   };
 
   const statusBodyTemplate = (rowData) => {
@@ -187,6 +193,7 @@ function Todo() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 p-4 md:p-8">
       <Toast ref={toast} />
+      <ConfirmDialog />
       <div className="max-w-7xl mx-auto">
         {/* Page Header */}
         <div className="mb-8">

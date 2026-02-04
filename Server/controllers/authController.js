@@ -2,6 +2,7 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
+const { Op } = require("sequelize");
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET || "kjfdnkdjnmdplkmnbvs", {
@@ -32,29 +33,27 @@ exports.register = async (req, res) => {
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ where: { email } });
     if (existingUser) {
       return res.status(409).json({ message: "Email already registered" });
     }
 
     // Create new user
-    const user = new User({
+    const user = await User.create({
       firstName,
       lastName,
       email,
       password,
     });
 
-    await user.save();
-
     // Generate token
-    const token = generateToken(user._id);
+    const token = generateToken(user.id);
 
     res.status(201).json({
       message: "User registered successfully",
       token,
       user: {
-        id: user._id,
+        id: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
@@ -78,8 +77,8 @@ exports.login = async (req, res) => {
         .json({ message: "Email and password are required" });
     }
 
-    // Find user by email and include password field
-    const user = await User.findOne({ email }).select("+password");
+    // Find user by email
+    const user = await User.findOne({ where: { email } });
 
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password" });
@@ -93,13 +92,13 @@ exports.login = async (req, res) => {
     }
 
     // Generate token
-    const token = generateToken(user._id);
+    const token = generateToken(user.id);
 
     res.status(200).json({
       message: "Login successful",
       token,
       user: {
-        id: user._id,
+        id: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
@@ -114,7 +113,7 @@ exports.login = async (req, res) => {
 
 exports.getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.userId);
+    const user = await User.findByPk(req.userId);
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -122,7 +121,7 @@ exports.getProfile = async (req, res) => {
 
     res.status(200).json({
       user: {
-        id: user._id,
+        id: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
@@ -141,7 +140,7 @@ exports.getProfile = async (req, res) => {
 exports.getAllUsers = async (req, res) => {
   try {
     // Get current user to check if admin
-    const currentUser = await User.findById(req.userId);
+    const currentUser = await User.findByPk(req.userId);
 
     if (!currentUser || currentUser.role !== "admin") {
       return res
@@ -149,12 +148,14 @@ exports.getAllUsers = async (req, res) => {
         .json({ message: "Access denied. Admin role required." });
     }
 
-    // Get all users except password
-    const users = await User.find().select("-password");
+    // Get all users
+    const users = await User.findAll({
+      attributes: ["id", "firstName", "lastName", "email", "role", "createdAt"],
+    });
 
     res.status(200).json({
       users: users.map((user) => ({
-        id: user._id,
+        id: user.id,
         firstName: user.firstName,
         lastName: user.lastName,
         email: user.email,
@@ -179,7 +180,7 @@ exports.forgotPassword = async (req, res) => {
     }
 
     // Find user by email
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ where: { email } });
 
     if (!user) {
       return res.status(200).json({
@@ -280,8 +281,10 @@ exports.resetPassword = async (req, res) => {
 
     // Find user with valid reset token
     const user = await User.findOne({
-      resetPasswordToken: resetTokenHash,
-      resetPasswordExpire: { $gt: new Date() },
+      where: {
+        resetPasswordToken: resetTokenHash,
+        resetPasswordExpire: { [Op.gt]: new Date() },
+      },
     });
 
     if (!user) {
@@ -305,5 +308,63 @@ exports.resetPassword = async (req, res) => {
     res
       .status(500)
       .json({ message: error.message || "Failed to reset password" });
+  }
+};
+// Update User
+exports.updateUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { firstName, lastName, email, role } = req.body;
+
+    // Check if user exists
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Update user fields
+    if (firstName) user.firstName = firstName;
+    if (lastName) user.lastName = lastName;
+    if (email) user.email = email;
+    if (role) user.role = role;
+
+    await user.save();
+
+    res.status(200).json({
+      message: "User updated successfully",
+      user: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error("Update user error:", error);
+    res.status(500).json({ message: error.message || "Failed to update user" });
+  }
+};
+
+// Delete User
+exports.deleteUser = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Check if user exists
+    const user = await User.findByPk(id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Delete user
+    await user.destroy();
+
+    res.status(200).json({
+      message: "User deleted successfully",
+    });
+  } catch (error) {
+    console.error("Delete user error:", error);
+    res.status(500).json({ message: error.message || "Failed to delete user" });
   }
 };

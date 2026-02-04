@@ -1,33 +1,49 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require("sequelize");
+const { sequelize } = require("../config/db");
+const User = require("./User");
 
-const todoSchema = new mongoose.Schema(
+const Todo = sequelize.define(
+  "Todo",
   {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
     todo: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false,
       trim: true,
     },
     description: {
-      type: String,
-      trim: true,
-      default: "",
+      type: DataTypes.TEXT,
+      allowNull: true,
+      defaultValue: "",
     },
     date: {
-      type: Date,
-      required: true,
+      type: DataTypes.DATE,
+      allowNull: false,
     },
     userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: User,
+        key: "id",
+      },
+      onDelete: "CASCADE",
     },
     status: {
-      type: String,
-      enum: ["pending", "completed"],
-      default: "pending",
+      type: DataTypes.ENUM("pending", "completed"),
+      defaultValue: "pending",
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
-module.exports = mongoose.model("Todo", todoSchema);
+// Define association
+Todo.belongsTo(User, { foreignKey: "userId", as: "user" });
+
+module.exports = Todo;

@@ -1,38 +1,65 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require("sequelize");
+const { sequelize } = require("../config/db");
+const User = require("./User");
 
-const itemSchema = new mongoose.Schema(
+const Item = sequelize.define(
+  "Item",
   {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
     name: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false,
       trim: true,
     },
     type: {
-      type: String,
-      enum: ["folder", "file"],
-      required: true,
+      type: DataTypes.ENUM("folder", "file"),
+      allowNull: false,
     },
     userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: User,
+        key: "id",
+      },
+      onDelete: "CASCADE",
     },
     parentId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Item",
-      default: null, // null means it's a root level item
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+      references: {
+        model: "Items",
+        key: "id",
+      },
+      onDelete: "CASCADE",
     },
-    // Only for files - stores file extension
     extension: {
-      type: String,
-      default: null,
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: null,
     },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    indexes: [
+      {
+        fields: ["userId", "parentId"],
+      },
+      {
+        fields: ["userId", "type"],
+      },
+    ],
+  }
 );
 
-// Index for better query performance
-itemSchema.index({ userId: 1, parentId: 1 });
-itemSchema.index({ userId: 1, type: 1 });
+// Define associations
+Item.belongsTo(User, { foreignKey: "userId", as: "user" });
+Item.belongsTo(Item, { foreignKey: "parentId", as: "parent", allowNull: true });
+Item.hasMany(Item, { foreignKey: "parentId", as: "children" });
 
-module.exports = mongoose.model("Item", itemSchema);
+module.exports = Item;

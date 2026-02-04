@@ -1,7 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-const connectDB = require("./config/db");
+const { connectDB } = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const todoRoutes = require("./routes/todoRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
@@ -13,9 +13,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connect to MongoDB 
+// Connect to MySQL
 connectDB().catch((err) => {
-  console.error("Failed to connect to MongoDB:", err.message);
+  console.error("Failed to connect to MySQL:", err.message);
   console.log("Server will start anyway, but database operations may fail");
 });
 

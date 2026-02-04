@@ -3,13 +3,14 @@ const Todo = require("../models/Todo");
 // Get all todos for authenticated user
 exports.getAllTodos = async (req, res) => {
   try {
-    const todos = await Todo.find({ userId: req.userId }).sort({
-      createdAt: -1,
+    const todos = await Todo.findAll({
+      where: { userId: req.userId },
+      order: [["createdAt", "DESC"]],
     });
 
     res.status(200).json({
       todos: todos.map((todo) => ({
-        id: todo._id,
+        id: todo.id,
         todo: todo.todo,
         description: todo.description,
         date: todo.date,
@@ -35,7 +36,7 @@ exports.createTodo = async (req, res) => {
         .json({ message: "Todo and date are required" });
     }
 
-    const newTodo = new Todo({
+    const newTodo = await Todo.create({
       todo,
       description: description || "",
       date,
@@ -43,12 +44,10 @@ exports.createTodo = async (req, res) => {
       status: "pending",
     });
 
-    await newTodo.save();
-
     res.status(201).json({
       message: "Todo created successfully",
       todo: {
-        id: newTodo._id,
+        id: newTodo.id,
         todo: newTodo.todo,
         description: newTodo.description,
         date: newTodo.date,
@@ -70,13 +69,13 @@ exports.updateTodo = async (req, res) => {
     const { id } = req.params;
     const { todo, description, date, status } = req.body;
 
-    const existingTodo = await Todo.findById(id);
+    const existingTodo = await Todo.findByPk(id);
 
     if (!existingTodo) {
       return res.status(404).json({ message: "Todo not found" });
     }
 
-    if (existingTodo.userId.toString() !== req.userId) {
+    if (existingTodo.userId !== req.userId) {
       return res
         .status(403)
         .json({ message: "Not authorized to update this todo" });
@@ -92,7 +91,7 @@ exports.updateTodo = async (req, res) => {
     res.status(200).json({
       message: "Todo updated successfully",
       todo: {
-        id: existingTodo._id,
+        id: existingTodo.id,
         todo: existingTodo.todo,
         description: existingTodo.description,
         date: existingTodo.date,
@@ -113,19 +112,19 @@ exports.deleteTodo = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const todo = await Todo.findById(id);
+    const todo = await Todo.findByPk(id);
 
     if (!todo) {
       return res.status(404).json({ message: "Todo not found" });
     }
 
-    if (todo.userId.toString() !== req.userId) {
+    if (todo.userId !== req.userId) {
       return res
         .status(403)
         .json({ message: "Not authorized to delete this todo" });
     }
 
-    await Todo.findByIdAndDelete(id);
+    await Todo.destroy({ where: { id } });
 
     res.status(200).json({ message: "Todo deleted successfully" });
   } catch (error) {

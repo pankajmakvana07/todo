@@ -116,6 +116,46 @@ export const resetPassword = createAsyncThunk(
   },
 );
 
+// Update user thunk
+export const updateUser = createAsyncThunk(
+  "auth/updateUser",
+  async ({ id, data }, { rejectWithValue }) => {
+    try {
+      const token = Cookies.get("token");
+      const response = await axios.put(`${API_URL}/users/${id}`, data, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to update user",
+      );
+    }
+  },
+);
+
+// Delete user thunk
+export const deleteUser = createAsyncThunk(
+  "auth/deleteUser",
+  async (id, { rejectWithValue }) => {
+    try {
+      const token = Cookies.get("token");
+      const response = await axios.delete(`${API_URL}/users/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to delete user",
+      );
+    }
+  },
+);
+
 const initialState = {
   user: null,
   users: [],
@@ -233,6 +273,43 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(resetPassword.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      });
+
+    // Update User
+    builder
+      .addCase(updateUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(updateUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.error = null;
+        // Update user in users array
+        const index = state.users.findIndex((u) => u.id === action.payload.user.id);
+        if (index !== -1) {
+          state.users[index] = action.payload.user;
+        }
+      })
+      .addCase(updateUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      });
+
+    // Delete User
+    builder
+      .addCase(deleteUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(deleteUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.error = null;
+        // Remove deleted user from array
+        state.users = state.users.filter((u) => u.id !== action.meta.arg);
+      })
+      .addCase(deleteUser.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       });

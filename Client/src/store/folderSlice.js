@@ -120,8 +120,34 @@ export const moveItem = createAsyncThunk(
   },
 );
 
+// Fetch children of a specific folder
+export const fetchFolderChildren = createAsyncThunk(
+  "folder/fetchFolderChildren",
+  async (parentId, { rejectWithValue }) => {
+    try {
+      const token = getToken();
+      if (!token) {
+        return rejectWithValue("No authentication token found");
+      }
+
+      const response = await axios.get(`${API_URL}/items/${parentId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return { parentId, children: response.data.data || [] };
+    } catch (error) {
+      console.error("Fetch folder children error:", error);
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch folder children",
+      );
+    }
+  },
+);
+
 const initialState = {
   folders: [],
+  childrenMap: {}, // Map to store children for each parent: { parentId: [children] }
   loading: false,
   error: null,
   success: false,
@@ -212,6 +238,19 @@ const folderSlice = createSlice({
       })
       .addCase(moveItem.rejected, (state, action) => {
         state.loading = false;
+        state.error = action.payload;
+      });
+
+    // Fetch folder children
+    builder
+      .addCase(fetchFolderChildren.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(fetchFolderChildren.fulfilled, (state, action) => {
+        const { parentId, children } = action.payload;
+        state.childrenMap[parentId] = children;
+      })
+      .addCase(fetchFolderChildren.rejected, (state, action) => {
         state.error = action.payload;
       });
   },

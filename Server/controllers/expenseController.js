@@ -1,17 +1,19 @@
 const Expense = require("../models/Expense");
+const { fn, col } = require("sequelize");
 
 // Get all expenses for authenticated user
 exports.getAllExpenses = async (req, res) => {
   try {
-    const expenses = await Expense.find({ userId: req.userId }).sort({
-      createdAt: -1,
+    const expenses = await Expense.findAll({
+      where: { userId: req.userId },
+      order: [["createdAt", "DESC"]],
     });
 
-    const totalAmount = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    const totalAmount = expenses.reduce((sum, exp) => sum + parseFloat(exp.amount), 0);
 
     res.status(200).json({
       expenses: expenses.map((expense) => ({
-        id: expense._id,
+        id: expense.id,
         amount: expense.amount,
         date: expense.date,
         description: expense.description,
@@ -46,7 +48,7 @@ exports.createExpense = async (req, res) => {
         .json({ message: "Amount must be greater than 0" });
     }
 
-    const newExpense = new Expense({
+    const newExpense = await Expense.create({
       amount,
       date,
       description,
@@ -54,12 +56,10 @@ exports.createExpense = async (req, res) => {
       userId: req.userId,
     });
 
-    await newExpense.save();
-
     res.status(201).json({
       message: "Expense created successfully",
       expense: {
-        id: newExpense._id,
+        id: newExpense.id,
         amount: newExpense.amount,
         date: newExpense.date,
         description: newExpense.description,
@@ -81,13 +81,13 @@ exports.updateExpense = async (req, res) => {
     const { id } = req.params;
     const { amount, date, description, category } = req.body;
 
-    const existingExpense = await Expense.findById(id);
+    const existingExpense = await Expense.findByPk(id);
 
     if (!existingExpense) {
       return res.status(404).json({ message: "Expense not found" });
     }
 
-    if (existingExpense.userId.toString() !== req.userId) {
+    if (existingExpense.userId !== req.userId) {
       return res
         .status(403)
         .json({ message: "Not authorized to update this expense" });
@@ -110,7 +110,7 @@ exports.updateExpense = async (req, res) => {
     res.status(200).json({
       message: "Expense updated successfully",
       expense: {
-        id: existingExpense._id,
+        id: existingExpense.id,
         amount: existingExpense.amount,
         date: existingExpense.date,
         description: existingExpense.description,
@@ -131,19 +131,19 @@ exports.deleteExpense = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const expense = await Expense.findById(id);
+    const expense = await Expense.findByPk(id);
 
     if (!expense) {
       return res.status(404).json({ message: "Expense not found" });
     }
 
-    if (expense.userId.toString() !== req.userId) {
+    if (expense.userId !== req.userId) {
       return res
         .status(403)
         .json({ message: "Not authorized to delete this expense" });
     }
 
-    await Expense.findByIdAndDelete(id);
+    await Expense.destroy({ where: { id } });
 
     res.status(200).json({ message: "Expense deleted successfully" });
   } catch (error) {

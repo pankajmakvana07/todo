@@ -1,5 +1,8 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Card } from "primereact/card";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import { Badge } from "primereact/badge";
 import { getAllTodos } from "../store/todoSlice";
 import { getAllExpenses } from "../store/expenseSlice";
 import { useEffect } from "react";
@@ -33,51 +36,98 @@ function Dashboard() {
     (todo) => formatDate(todo.date) === today,
   );
 
+  const statusBodyTemplate = (rowData) => {
+    const severity = rowData.status === "completed" ? "success" : "warning";
+    return (
+      <Badge value={rowData.status?.toUpperCase()} severity={severity}></Badge>
+    );
+  };
+
+  const descriptionBodyTemplate = (rowData) => (
+    <p className="text-gray-600">{rowData.description || "-"}</p>
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-br gap-5 from-gray-50 via-blue-50 to-indigo-100 p-6 flex flex-col md:flex-row items-center justify-center">
-      {/* TODAY'S TODOS */}
-      <Card className="w-full max-w-2xl shadow-2xl rounded-3xl p-12 text-center">
-        <h1 className="text-4xl font-bold text-gray-900">Today's Todos</h1>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 p-6 flex flex-col gap-8">
+      <div className="max-w-6xl mx-auto w-full">
+        {/* TODAY'S TODOS */}
+        <Card className="w-full shadow-xl rounded-2xl p-0 mb-8">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+            <h3 className="text-2xl font-bold flex items-center gap-3">
+              <i className="pi pi-check-circle"></i>
+              Today's Todos
+            </h3>
+          </div>
+          <div className="p-8">
+            {isTodoLoading && (
+              <p className="text-center text-gray-500 py-6">Loading todos...</p>
+            )}
 
-        {isTodoLoading && (
-          <p className="mt-6 text-gray-500">Loading todos...</p>
-        )}
+            {todoError && (
+              <p className="text-center text-red-500 py-6">{todoError}</p>
+            )}
 
-        {todoError && <p className="mt-6 text-red-500">{todoError}</p>}
+            {!isTodoLoading && todaysTodos.length === 0 && (
+              <p className="text-center text-gray-500 py-6">
+                No todos for today
+              </p>
+            )}
 
-        {!isTodoLoading && todaysTodos.length === 0 && (
-          <p className="mt-6 text-gray-500">No todos for today </p>
-        )}
+            {!isTodoLoading && todaysTodos.length > 0 && (
+              <DataTable
+                value={todaysTodos}
+                responsiveLayout="scroll"
+                className="p-datatable-striped"
+                stripedRows
+                style={{ minWidth: "100%" }}
+              >
+                <Column
+                  field="todo"
+                  header="Task"
+                  style={{ minWidth: "200px" }}
+                />
+                <Column
+                  field="description"
+                  header="Description"
+                  body={descriptionBodyTemplate}
+                  style={{ minWidth: "250px" }}
+                />
+                <Column
+                  field="status"
+                  header="Status"
+                  body={statusBodyTemplate}
+                  style={{ minWidth: "120px" }}
+                />
+              </DataTable>
+            )}
+          </div>
+        </Card>
 
-        <ul className="mt-6 space-y-3">
-          {todaysTodos.map((todo) => (
-            <li
-              key={todo.id}
-              className="bg-blue-50 text-gray-800 px-4 py-3 rounded-xl shadow-sm"
-            >
-              {todo.todo}
-              {/* {todo.status} */}
-            </li>
-          ))}
-        </ul>
-      </Card>
+        {/* TOTAL EXPENSES */}
+        <Card className="w-full shadow-xl rounded-2xl p-0">
+          <div className="bg-gradient-to-r from-orange-600 to-red-600 p-6 text-white">
+            <h3 className="text-2xl font-bold flex items-center gap-3">
+              <i className="pi pi-wallet"></i>
+              Total Expense
+            </h3>
+          </div>
+          <div className="p-8 text-center">
+            {isExpensesLoading && (
+              <p className="text-gray-500">Loading expenses...</p>
+            )}
 
-      {/* TOTAL EXPENSES */}
-      <Card className="w-full max-w-2xl shadow-2xl rounded-3xl p-12 text-center">
-        <h1 className="text-4xl font-bold text-gray-900">Total Expense</h1>
+            {expensesError && (
+              <p className="text-red-500">{expensesError}</p>
+            )}
 
-        {isExpensesLoading && (
-          <p className="mt-6 text-gray-500">Loading expenses...</p>
-        )}
-
-        {expensesError && <p className="mt-6 text-red-500">{expensesError}</p>}
-
-        {!isExpensesLoading && (
-          <p className="text-3xl text-black mt-6 font-semibold">
-            ₹ {totalExpenses}
-          </p>
-        )}
-      </Card>
+            {!isExpensesLoading && (
+              <p className="text-4xl font-bold text-orange-600 mt-6">
+                ₹ {totalExpenses}
+              </p>
+            )}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

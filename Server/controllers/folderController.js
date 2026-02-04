@@ -177,11 +177,11 @@ exports.createItem = async (req, res) => {
 
     // If parentId is provided, verify parent exists and is a folder
     if (parentId) {
-      const parent = await Item.findById(parentId);
+      const parent = await Item.findByPk(parentId);
       if (
         !parent ||
         parent.type !== "folder" ||
-        parent.userId.toString() !== userId
+        parent.userId !== userId
       ) {
         return res
           .status(404)
@@ -190,15 +190,13 @@ exports.createItem = async (req, res) => {
     }
 
     // Create new item
-    const newItem = new Item({
+    const newItem = await Item.create({
       name,
       type,
       userId,
       parentId: parentId || null,
       extension,
     });
-
-    await newItem.save();
 
     res.status(201).json({
       message: `${type === "folder" ? "Folder" : "File"} created successfully`,
@@ -210,37 +208,23 @@ exports.createItem = async (req, res) => {
   }
 };
 
-// Get folder structure tree for logged-in user
+// Get folder structure tree for logged-in user (only root items)
 exports.getFolderStructure = async (req, res) => {
   try {
     const userId = req.userId;
 
-    // Fetch all items for this user
-    const items = await Item.find({ userId }).sort({ type: -1, name: 1 });
-
-    // Build tree structure
-    const buildTree = (parentId = null) => {
-      return items
-        .filter(
-          (item) =>
-            item.parentId?.toString() === parentId?.toString() ||
-            (!parentId && !item.parentId),
-        )
-        .map((item) => ({
-          id: item._id,
-          name: item.name,
-          type: item.type,
-          extension: item.extension,
-          children: item.type === "folder" ? buildTree(item._id) : undefined,
-          createdAt: item.createdAt,
-        }));
-    };
-
-    const treeStructure = buildTree();
+    // Fetch only root items (parentId = null) for this user
+    const items = await Item.findAll({
+      where: { userId, parentId: null },
+      order: [
+        ["type", "DESC"],
+        ["name", "ASC"],
+      ],
+    });
 
     res.status(200).json({
       message: "Folder structure retrieved successfully",
-      data: treeStructure,
+      data: items,
     });
   } catch (error) {
     console.error("Error fetching folder structure:", error);
@@ -254,10 +238,16 @@ exports.getItemsByParent = async (req, res) => {
     const { parentId } = req.params;
     const userId = req.userId;
 
-    const items = await Item.find({
-      userId,
-      parentId: parentId || null,
-    }).sort({ type: -1, name: 1 });
+    const items = await Item.findAll({
+      where: {
+        userId,
+        parentId: parentId || null,
+      },
+      order: [
+        ["type", "DESC"],
+        ["name", "ASC"],
+      ],
+    });
 
     res.status(200).json({
       message: "Items retrieved successfully",
@@ -276,8 +266,8 @@ exports.deleteItem = async (req, res) => {
     const userId = req.userId;
 
     // Find the item
-    const item = await Item.findById(itemId);
-    if (!item || item.userId.toString() !== userId) {
+    const item = await Item.findByPk(itemId);
+    if (!item || item.userId !== userId) {
       return res
         .status(404)
         .json({ message: "Item not found or unauthorized" });
@@ -286,19 +276,21 @@ exports.deleteItem = async (req, res) => {
     // If it's a folder, delete all children recursively
     if (item.type === "folder") {
       const deleteChildren = async (parentId) => {
-        const children = await Item.find({ parentId, userId });
+        const children = await Item.findAll({
+          where: { parentId, userId },
+        });
         for (const child of children) {
           if (child.type === "folder") {
-            await deleteChildren(child._id);
+            await deleteChildren(child.id);
           }
-          await Item.findByIdAndDelete(child._id);
+          await Item.destroy({ where: { id: child.id } });
         }
       };
       await deleteChildren(itemId);
     }
 
     // Delete the item itself
-    await Item.findByIdAndDelete(itemId);
+    await Item.destroy({ where: { id: itemId } });
 
     res.status(200).json({
       message: "Item deleted successfully",
@@ -321,8 +313,8 @@ exports.renameItem = async (req, res) => {
     }
 
     // Find the item
-    const item = await Item.findById(itemId);
-    if (!item || item.userId.toString() !== userId) {
+    const item = await Item.findByPk(itemId);
+    if (!item || item.userId !== userId) {
       return res
         .status(404)
         .json({ message: "Item not found or unauthorized" });
@@ -363,8 +355,8 @@ exports.moveItem = async (req, res) => {
     const userId = req.userId;
 
     // Find the item
-    const item = await Item.findById(itemId);
-    if (!item || item.userId.toString() !== userId) {
+    const item = await Item.findByPk(itemId);
+    if (!item || item.userId !== userId) {
       return res
         .status(404)
         .json({ message: "Item not found or unauthorized" });
@@ -372,12 +364,11 @@ exports.moveItem = async (req, res) => {
 
     // If newParentId is provided, verify parent exists and is a folder
     if (newParentId) {
-      const parent = await Item.findById(newParentId);
+      const parent = await Item.findByPk(newParentId);
       if (
         !parent ||
         parent.type !== "folder" ||
-        parent.userId.toString() !== userId
-      ) {
+        parent.userId !== userId) {
         return res
           .status(404)
           .json({ message: "Target folder not found or unauthorized" });

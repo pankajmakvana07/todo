@@ -9,6 +9,7 @@ import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Tree } from "primereact/tree";
 import {
   fetchFolderStructure,
+  fetchFolderChildren,
   createItem,
   deleteItem,
   renameItem,
@@ -19,7 +20,7 @@ import "./FolderStructure.css";
 
 function FolderStructure() {
   const dispatch = useDispatch();
-  const { folders, loading, error, success } = useSelector(
+  const { folders, childrenMap, loading, error, success } = useSelector(
     (state) => state.folder,
   );
   const { user } = useSelector((state) => state.auth);
@@ -40,21 +41,20 @@ function FolderStructure() {
   const hasFetchedRef = useRef(false);
   const hasShownToastRef = useRef(false);
 
-  // Convert folders data to PrimeReact Tree format
-  const convertToTreeNodes = (items) => {
+  // Convert folders data to PrimeReact Tree format (with lazy loading support)
+  const convertToTreeNodes = (items, parentMap = {}) => {
     return items.map((item) => {
       const nodeKey = item._id || item.id;
+      const isFolder = item.type === "folder";
+      const children = parentMap[nodeKey] || [];
+      
       return {
         key: nodeKey,
         label: item.name,
-        icon:
-          item.type === "folder" ? "pi pi-fw pi-folder" : "pi pi-fw pi-file",
+        icon: isFolder ? "pi pi-fw pi-folder" : "pi pi-fw pi-file",
         data: item,
-        children:
-          item.type === "folder" && item.children && item.children.length > 0
-            ? convertToTreeNodes(item.children)
-            : [],
-        leaf: item.type === "file",
+        children: isFolder && children.length > 0 ? convertToTreeNodes(children, parentMap) : [],
+        leaf: !isFolder,
       };
     });
   };
@@ -88,15 +88,22 @@ function FolderStructure() {
   // Convert folders to tree format when they change
   useEffect(() => {
     if (folders && folders.length > 0) {
-      const nodes = convertToTreeNodes(folders);
+      const nodes = convertToTreeNodes(folders, childrenMap);
       setTreeData(nodes);
-      // Initialize expandedKeys to empty object - user controls expand/collapse
-      setExpandedKeys({});
+      // Preserve existing expanded keys and add the parent folder if creating a new item
+      setExpandedKeys((prevKeys) => {
+        const newKeys = { ...prevKeys };
+        // If a new item was just created, expand its parent folder
+        if (selectedParentId) {
+          newKeys[selectedParentId] = true;
+        }
+        return newKeys;
+      });
     } else {
       setTreeData([]);
-      setExpandedKeys({});
+      // Don't reset expandedKeys here, preserve user's expand/collapse choices
     }
-  }, [folders]);
+  }, [folders, childrenMap, selectedParentId]);
 
   // Show toast for success and refetch data (only on actual user actions)
   useEffect(() => {
@@ -118,11 +125,20 @@ function FolderStructure() {
         life: 3000,
       });
 
+      // Store the current expanded state before refetching
+      const previousExpandedKeys = { ...expandedKeys };
+
       // Refetch data after successful operation
       setTimeout(() => {
         dispatch(fetchFolderStructure());
+        // If this operation affected a child item (create/edit/delete), also refetch that parent's children
+        if (selectedParentId) {
+          dispatch(fetchFolderChildren(selectedParentId));
+        }
         dispatch(clearSuccess());
         hasShownToastRef.current = false;
+        // Restore the expanded state
+        setExpandedKeys(previousExpandedKeys);
       }, 500);
 
       // Reset all form state
@@ -133,7 +149,7 @@ function FolderStructure() {
       setOperationType(null);
       setErrors({});
     }
-  }, [success, dispatch, operationType]);
+  }, [success, dispatch, operationType, expandedKeys]);
 
   useEffect(() => {
     if (error) {
@@ -233,13 +249,13 @@ function FolderStructure() {
 
   const handleOpenDialog = (parentId = null, node = null) => {
     if (node) {
-      // Edit mode
+      // Edit mode - set selectedParentId to the parent of this item
       setEditingId(node.key);
-      setSelectedParentId(node.key);
+      setSelectedParentId(node.data.parentId || null); // Use parent ID, not the item itself
       setFormData({
         name: node.label,
         type: node.data.type,
-        parentId: node.key,
+        parentId: node.data.parentId || null,
       });
     } else {
       // Create mode
@@ -281,7 +297,7 @@ function FolderStructure() {
     setErrors({});
   };
 
-  const handleDelete = (itemId) => {
+  const handleDelete = (itemId, parentId) => {
     confirmDialog({
       message:
         "Are you sure you want to delete this item and all its contents?",
@@ -289,8 +305,24 @@ function FolderStructure() {
       icon: "pi pi-exclamation-triangle",
       accept: () => {
         setOperationType("delete");
+        setSelectedParentId(parentId); // Set parent ID before deleting
         dispatch(deleteItem(itemId));
       },
+    });
+  };
+
+  const handleTreeToggle = (e) => {
+    const newExpandedKeys = e.value || {};
+    setExpandedKeys(newExpandedKeys);
+
+    // Check which folders were just expanded
+    Object.keys(newExpandedKeys).forEach((key) => {
+      if (newExpandedKeys[key] && (!expandedKeys[key] || !expandedKeys[key])) {
+        // This folder was just expanded, fetch its children if not already loaded
+        if (!childrenMap[key]) {
+          dispatch(fetchFolderChildren(key));
+        }
+      }
     });
   };
 
@@ -325,7 +357,7 @@ function FolderStructure() {
             className="p-button-rounded p-button-sm p-button-danger p-button-text"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete(node.key);
+              handleDelete(node.key, node.data.parentId);
             }}
             title="Delete"
           />
@@ -382,10 +414,7 @@ function FolderStructure() {
           <Tree
             value={treeData}
             expandedKeys={expandedKeys}
-            onToggle={(e) => {
-              // console.log("Tree toggle:", e);
-              setExpandedKeys(e.value || {});
-            }}
+            onToggle={handleTreeToggle}
             nodeTemplate={nodeTemplate}
             className="w-full p-tree-custom"
             metaKeySelection={false}
